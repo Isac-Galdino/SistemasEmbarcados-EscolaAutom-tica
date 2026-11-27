@@ -392,7 +392,7 @@
 <section id="equipe" class="ex-sec">
   <div class="miolo">
     <h2>Quem fez o projeto</h2>
-    <p class="ajuda">Conheça quem desenvolveu o site e o sistema embarcado. Clique no círculo de cada pessoa para escolher a foto.</p>
+    <p class="ex-equipe-intro">Conheça as pessoas por trás da Sala Inteligente. Passe o mouse sobre uma foto ou clique no círculo para personalizá-la.</p>
     <div class="ex-filtros" role="group" aria-label="Filtrar a equipe">
       <button type="button" class="btn" data-f="todos" aria-pressed="true">Todos (${cont('todos')})</button>
       <button type="button" class="btn" data-f="site" aria-pressed="false">Site (${cont('site')})</button>
