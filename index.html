@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sala Inteligente</title>
 <meta name="description" content="Sensor de presença e aviso de intervalo para sala de aula, controlados por um Arduino.">
- 
+
 <!-- Aplica o tema salvo (ou o do sistema) antes de desenhar a página, para não piscar -->
 <script>
   (function () {
@@ -318,6 +318,53 @@
   }
   .nota-wokwi { color: var(--giz-suave); font-size: .92rem; margin-top: 14px; }
   .nota-wokwi code { color: var(--sino); }
+
+  /* Fotos da equipe no canto da página */
+  .equipe-fotos {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(4, 48px);
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid rgba(238, 242, 232, .18);
+    border-radius: 14px;
+    background: rgba(20, 32, 23, .92);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .28);
+    backdrop-filter: blur(10px);
+  }
+  .equipe-fotos img {
+    width: 48px;
+    height: 48px;
+    display: block;
+    object-fit: cover;
+    object-position: center 20%;
+    border: 2px solid var(--giz);
+    border-radius: 50%;
+    background: var(--quadro2);
+  }
+  .equipe-fotos img:hover {
+    border-color: var(--sino);
+    transform: translateY(-2px);
+  }
+  @media (max-width: 600px) {
+    .equipe-fotos {
+      right: 10px;
+      bottom: 10px;
+      grid-template-columns: repeat(4, 40px);
+      gap: 4px;
+      padding: 6px;
+    }
+    .equipe-fotos img {
+      width: 40px;
+      height: 40px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .equipe-fotos img { transition: none; }
+  }
   @media (max-width: 600px) {
     .simulacao-wokwi { padding-block: 52px; }
     .moldura-wokwi iframe { min-height: 420px; height: 65vh; }
@@ -535,6 +582,17 @@
 <footer>
   <div class="miolo">Sala Inteligente. Projeto de sistema embarcado com Arduino.</div>
 </footer>
+
+<aside class="equipe-fotos" aria-label="Equipe do projeto Sala Inteligente">
+  <img src="fotos/joao-guilherme.jpg" alt="João Guilherme" title="João Guilherme">
+  <img src="fotos/victor-levi.png" alt="Victor Levi" title="Victor Levi">
+  <img src="fotos/levi-matias.png" alt="Levi Matias" title="Levi Matias">
+  <img src="fotos/isac-galdino.png" alt="Isac Galdino" title="Isac Galdino">
+  <img src="fotos/adiel-silva.jpg" alt="Adiel Silva" title="Adiel Silva">
+  <img src="fotos/antonio-leonardo.jpg" alt="Antônio Leonardo" title="Antônio Leonardo">
+  <img src="fotos/kaue-guilherme.png" alt="Kauê Guilherme" title="Kauê Guilherme">
+  <img src="fotos/isaac-eduardo.png" alt="Isaac Eduardo" title="Isaac Eduardo">
+</aside>
  
 <script>
 (() => {
