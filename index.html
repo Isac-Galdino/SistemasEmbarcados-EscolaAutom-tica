@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sala Inteligente</title>
 <meta name="description" content="Sensor de presença e aviso de intervalo para sala de aula, controlados por um Arduino.">
- 
+<link rel="stylesheet" href="style.css">
+<script src="script.js"></script>
+
+
 <!-- Aplica o tema salvo (ou o do sistema) antes de desenhar a página, para não piscar -->
 <script>
   (function () {
@@ -347,8 +350,8 @@
     <div class="hero-grade">
       <div>
         <h1>Sala Inteligente</h1>
-        <p class="lead">Um sensor que sabe se há alguém na sala e um sino que avisa a hora do intervalo.</p>
-        <p class="apoio">O Arduino da sala cuida do sensor e do relógio. Este site mostra o que ele está vendo e deixa você mudar os horários, armar o alarme e testar o sinal.</p>
+        <p class="lead">Um sistema embarcado mede a sala e mostra as leituras em um painel conectado.</p>
+        <p class="apoio">O ESP32 recebe dados do sensor ultrassônico e do RTC. O site acompanha a telemetria pela rede local com FastAPI.</p>
         <div class="acoes">
           <a class="btn prim" href="#painel">Abrir o painel</a>
           <a class="btn" href="#montagem">Ver a montagem</a>
@@ -382,15 +385,15 @@
       <div class="tres">
         <div>
           <h3>Sente a sala</h3>
-          <p>O sensor PIR percebe movimento. Se ninguém se mexe por 30 segundos, a sala passa a ser considerada vazia.</p>
+          <p>O HC-SR04 mede distância. Dois botões foram informados como alternativa quando a leitura ultrassônica falhar; o comportamento detalhado depende do firmware.</p>
         </div>
         <div>
           <h3>Marca a hora</h3>
-          <p>O Arduino guarda os horários de intervalo e confere o relógio a cada minuto. Na hora marcada, toca o buzzer e pisca o LED amarelo por 5 segundos.</p>
+          <p>O RTC DS1307 fornece a hora. Há três LEDs de cores diferentes, mas a função de cada cor ainda precisa ser confirmada.</p>
         </div>
         <div>
           <h3>Fala com este site</h3>
-          <p>A placa envia seu estado pela porta USB a cada segundo. O site mostra tudo ao vivo e manda de volta os comandos: horários, alarme e teste.</p>
+          <p>O ESP32 envia leituras pela rede Wi-Fi ao servidor FastAPI. O site consulta os dados periodicamente e pode enfileirar comandos para a placa.</p>
         </div>
       </div>
     </div>
@@ -401,13 +404,13 @@
       <h2>Painel de controle</h2>
  
       <div class="conexao">
-        <button id="btnSerial" class="btn prim" type="button">Conectar o Arduino pela USB</button>
+        <button id="btnSerial" class="btn prim" type="button">Conectar o Arduino pelo Wi-Fi</button>
         <button id="btnDemo" class="btn" type="button">Testar em modo demonstração</button>
         <button id="btnSair" class="btn" type="button" hidden>Desconectar</button>
         <span id="estadoConexao" class="estado-conexao">Desconectado</span>
       </div>
-      <p class="ajuda">Funciona no Chrome ou no Edge, no computador. O navegador pede para você escolher a porta do Arduino. No modo demonstração, o site simula a placa e você vê tudo funcionando sem hardware.</p>
-      <p id="avisoSerial" class="aviso" hidden>Este navegador não permite acessar a porta USB. Abra o site no Chrome ou no Edge, ou use o modo demonstração.</p>
+      <p class="ajuda">Inicie a API FastAPI e conecte o ESP32 e o computador à mesma rede Wi-Fi. A telemetria física aparece em “Leituras do ESP32”. Os controles de alarme abaixo ainda pertencem ao protocolo antigo e não estão mapeados aos componentes informados. O modo demonstração funciona sem a placa.</p>
+      <p id="avisoSerial" class="aviso" hidden>Não foi possível iniciar a conexão Wi-Fi. Verifique se a API FastAPI está ativa ou use o modo demonstração.</p>
  
       <div id="faixa" class="faixa escuro" data-estado="off">
         <div class="pres">
@@ -479,7 +482,7 @@
       </p>
       <div class="moldura-wokwi">
         <iframe
-          src="https://wokwi.com/projects/SEU_ID_DO_PROJETO?embed=1"
+          src="https://wokwi.com/projects/481797796946290689"
           title="Simulação do circuito Sala Inteligente no Wokwi"
           loading="lazy"
           allow="usb; fullscreen"
@@ -487,10 +490,8 @@
         </iframe>
       </div>
       <p class="nota-wokwi">
-        Para exibir seu circuito, substitua <code>SEU_ID_DO_PROJETO</code>
-        no endereço do iframe pelo identificador do seu projeto publicado no Wokwi.
-        Use uma simulação compatível com o Arduino Uno e com os componentes listados
-        na seção Montagem.
+      A simulação vinculada é do protótipo antigo com Arduino Uno; ela ainda não representa
+      o ESP32 e os componentes físicos informados para esta versão.
       </p>
     </div>
   </section>
@@ -499,22 +500,23 @@
     <div class="miolo">
       <h2>Montagem</h2>
       <table>
-        <caption>Peças e ligações no Arduino Uno ou Nano</caption>
+        <caption>Hardware informado para a versão ESP32; GPIOs e algumas funções ainda precisam ser confirmados</caption>
         <thead>
           <tr><th scope="col">Peça</th><th scope="col">Liga em</th><th scope="col">Para que serve</th></tr>
         </thead>
         <tbody>
-          <tr><td>Sensor PIR HC-SR501</td><td>VCC em 5V, GND em GND, OUT em D2</td><td>Detecta movimento. Leva de 30 a 60 s para se estabilizar quando é ligado.</td></tr>
-          <tr><td>Buzzer ativo</td><td>Positivo em D8, negativo em GND</td><td>Toca o sinal de intervalo.</td></tr>
-          <tr><td>LED verde com resistor de 220 Ω</td><td>D4, resistor, LED, GND</td><td>Acende enquanto a sala está ocupada.</td></tr>
-          <tr><td>LED amarelo com resistor de 220 Ω</td><td>D5, resistor, LED, GND</td><td>Pisca junto com o sinal de intervalo.</td></tr>
-          <tr><td>Cabo USB</td><td>Arduino no computador com Chrome ou Edge</td><td>Alimenta a placa e leva os dados até o site.</td></tr>
+          <tr><td>ESP32 DevKit V1 (ESP-WROOM-32)</td><td>GPIOs não informados</td><td>Controlador e conexão Wi-Fi com o servidor FastAPI.</td></tr>
+          <tr><td>HC-SR04</td><td>GPIOs TRIG/ECHO não informados</td><td>Mede distância. Verifique o nível lógico do ECHO antes de ligar ao ESP32.</td></tr>
+          <tr><td>LCD 16x2 com interface I2C</td><td>SDA/SCL e endereço não informados</td><td>Exibe informações do sistema.</td></tr>
+          <tr><td>RTC DS1307</td><td>Conexões I2C não informadas</td><td>Fornece a hora; confirme tensão e pull-ups do módulo.</td></tr>
+          <tr><td>LEDs vermelho, amarelo e azul</td><td>Um resistor de 220 Ω por LED; GPIOs e funções não informados</td><td>Indicadores; o significado de cada cor ainda precisa ser definido.</td></tr>
+          <tr><td>Dois botões</td><td>GPIOs e ligações não informados</td><td>Alternativa manual quando a leitura ultrassônica falhar; a ação de cada botão precisa ser detalhada.</td></tr>
         </tbody>
       </table>
  
       <details>
         <summary>Como o site e o Arduino conversam</summary>
-        <p style="margin-top:16px">A comunicação é por texto, a 115200 baud, uma linha por mensagem. O site envia comandos e o Arduino responde com uma linha de estado em JSON.</p>
+        <p style="margin-top:16px">O painel atual ainda mantém comandos do protocolo legado (HORA, INTS, ALARME e BUZ). Eles não foram associados aos LEDs, botões ou ao RTC desta montagem; essa associação depende do firmware e do mapeamento do circuito.</p>
         <table>
           <thead><tr><th scope="col">Comando</th><th scope="col">O que faz</th></tr></thead>
           <tbody>
@@ -525,7 +527,7 @@
             <tr><td><code>STATUS</code></td><td>Pede o estado atual.</td></tr>
           </tbody>
         </table>
-        <p>Exemplo de resposta do Arduino. Os horários são minutos desde meia-noite e <code>prox</code> são segundos até o próximo intervalo:</p>
+        <p>Exemplo de estado legado aceito pela API. Os horários são minutos desde meia-noite e <code>prox</code> são segundos até o próximo intervalo:</p>
 <pre>{"presenca":1,"semMov":4,"hora":34210,"prox":1190,"armado":1,"buzina":0,"ints":[540,710,880]}</pre>
       </details>
     </div>
@@ -533,7 +535,7 @@
 </main>
  
 <footer>
-  <div class="miolo">Sala Inteligente. Projeto de sistema embarcado com Arduino.</div>
+  <div class="miolo">Sala Inteligente. Projeto de sistema embarcado com ESP32.</div>
 </footer>
  
 <script>
@@ -738,7 +740,7 @@
     render();
   }
  
-  /* ---------- conexão pela porta USB (Web Serial) ---------- */
+  /* ---------- conexão com a placa pela API Wi-Fi ---------- */
   let porta = null, leitor = null, escritor = null, fimDaLeitura = null;
   const codificador = new TextEncoder();
  
@@ -756,7 +758,7 @@
     enviar = (txt) => escritor.write(codificador.encode(txt + '\n'));
     recebeuPrimeiro = false;
     estado.modo = 'serial';
-    registrar('Porta aberta. Esperando a placa reiniciar (2 s).');
+    registrar('Conexão Wi-Fi iniciada. Aguardando o estado da placa.');
     render();
     iniciarLeitura();
     await esperar(2000);   // abrir a porta reinicia o Arduino
